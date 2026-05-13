@@ -1,0 +1,13 @@
+[Unit]
+Description=Restic backup to ServerCrate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/restic/servercrate.env
+ExecStart=/usr/local/bin/restic backup /home /etc /var/lib
+ExecStartPost=/usr/local/bin/restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+StandardOutput=journal
+StandardError=journal
