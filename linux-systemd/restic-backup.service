@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=oneshot
 User=root
 EnvironmentFile=/etc/restic/servercrate.env
-ExecStart=/usr/local/bin/restic backup /home /etc /var/lib
-ExecStartPost=/usr/local/bin/restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune
+# restic is in /usr/bin from a package and in /usr/local/bin from the official binary
+ExecStart=/usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin restic backup /home /etc /var/lib
 StandardOutput=journal
 StandardError=journal

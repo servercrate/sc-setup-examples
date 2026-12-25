@@ -1,5 +1,12 @@
-# Home Assistant offsite backup to ServerCrate
+# Home Assistant offsite backup
 
-For HA OS: use the official Backup integration with the SFTP target, then use `sc-pull.sh` to mirror those backups to your ServerCrate vault.
+**Home Assistant OS as a VM on Proxmox:** back up the whole VM to a Proxmox Backup Server datastore.
 
-For HA Container/Supervised: mount your config directory and backup with Restic directly.
+**Container or Core:** back up the config directory with Restic on the host:
+
+    set -a; source /etc/restic/servercrate.env; set +a
+    restic backup /opt/homeassistant/config --tag ha-config --exclude '*/home-assistant.log'
+
+Keep `.storage` in the backup: it holds your dashboards, users and integrations.
+
+Full guide: https://servercrate.net/backup-homeassistant-offsite/

@@ -1,16 +1,10 @@
 #!/usr/bin/env bash
-# Backup all Docker named volumes via Restic to ServerCrate
+# Back up all Docker named volumes to a ServerCrate vault. Run as root.
+# Databases: dump them first, files copied from a running database may not restore.
 set -euo pipefail
-source /etc/restic/servercrate.env
-
-TAG="$(hostname -s)-docker-volumes"
+set -a; source /etc/restic/servercrate.env; set +a
 
 restic backup /var/lib/docker/volumes \
-  --tag "$TAG" \
+  --tag docker-volumes \
   --exclude '*.sock' \
-  --exclude 'metadata.db.lock'
-
-restic forget \
-  --tag "$TAG" \
-  --keep-daily 7 --keep-weekly 4 --keep-monthly 6 \
-  --prune
+  --exclude /var/lib/docker/volumes/metadata.db

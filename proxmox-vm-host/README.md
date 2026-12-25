@@ -1,7 +1,10 @@
-# Proxmox VE host backup to ServerCrate
+# Proxmox VE host configuration
 
-Backs up `/etc/pve`, `/var/lib/pve-cluster`, and Proxmox dumps to ServerCrate.
+Restic covers the files on the host. As root:
 
-VM disks themselves should be dumped via `vzdump` first, then those dump files included in the Restic backup target.
+    set -a; source /etc/restic/servercrate.env; set +a
+    restic backup /etc/pve /etc/network /etc/cron.d /root --tag proxmox-configs --exclude /etc/pve/priv
 
-See `proxmox-restic.sh` for the complete pipeline.
+Whole VMs and containers belong in a Proxmox Backup Server datastore, not in Restic.
+
+Full guide, with LXC data on ZFS snapshots: https://servercrate.net/restic-proxmox-backup/

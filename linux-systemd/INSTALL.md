@@ -1,25 +1,30 @@
-# Linux systemd setup
+# Daily backup with systemd
+
+Run as root (`sudo -i`), from this folder.
 
     # Install Restic (Debian/Ubuntu)
     apt-get install -y restic
 
-    # Place files
-    cp restic-backup.service /etc/systemd/system/
-    cp restic-backup.timer /etc/systemd/system/
+    # Place the files; an env file that exists is kept
+    cp restic-backup.service restic-backup.timer /etc/systemd/system/
     mkdir -p /etc/restic
-    cp servercrate.env.example /etc/restic/servercrate.env
-    chmod 600 /etc/restic/servercrate.env
+    [ -s /etc/restic/servercrate.env ] || install -m 600 servercrate.env.example /etc/restic/servercrate.env
 
-    # Edit /etc/restic/servercrate.env with your vault details
+    # Fill in your vault address, token and encryption password
+    nano /etc/restic/servercrate.env
 
-    # Initialize repo
-    source /etc/restic/servercrate.env
+Save the file, then continue:
+
+    # Once: create the repository in your new, empty vault
+    set -a; source /etc/restic/servercrate.env; set +a
     restic init
 
-    # Enable + start timer
+    # Start the timer and run the first backup now
     systemctl daemon-reload
     systemctl enable --now restic-backup.timer
+    systemctl start restic-backup.service
 
-    # Verify
+    # Check
     systemctl list-timers restic-backup.timer
-    journalctl -u restic-backup.service -f
+    journalctl -u restic-backup.service -n 50 --no-pager
+    restic snapshots
